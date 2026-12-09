@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>InsurancePro – Insurance Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ LOGIN / REGISTER ============ -->
+<section id="auth" class="auth">
+  <div class="auth-card">
+    <div class="brand"><span class="logo">🛡️</span><span>Insurance<b>Pro</b></span></div>
+    <p class="muted">Policy &amp; Claims Management System</p>
+    <div class="tabs">
+      <button class="tab active" data-tab="login">Login</button>
+      <button class="tab" data-tab="register">Register</button>
+    </div>
+
+    <form id="loginForm" class="form">
+      <label>Email <input type="email" name="email" required placeholder="admin@insurancepro.com"></label>
+      <label>Password <input type="password" name="password" required placeholder="admin123"></label>
+      <button class="btn primary block" type="submit">Login</button>
+    </form>
+
+    <form id="registerForm" class="form hidden">
+      <label>Full name <input type="text" name="name" required></label>
+      <label>Email <input type="email" name="email" required></label>
+      <label>Password (min 6 characters) <input type="password" name="password" minlength="6" required></label>
+      <button class="btn primary block" type="submit">Create account</button>
+    </form>
+    <p id="authMsg" class="auth-msg"></p>
+  </div>
+</section>
+
+<!-- ============ APP SHELL ============ -->
+<div id="app" class="app hidden">
+
+  <aside id="sidebar" class="sidebar">
+    <div class="brand"><span class="logo">🛡️</span><span>Insurance<b>Pro</b></span></div>
+    <nav id="nav">
+      <button data-page="dashboard" class="active"><span>📊</span> Dashboard</button>
+      <button data-page="policies"><span>📄</span> Policies</button>
+      <button data-page="claims"><span>🧾</span> Claims</button>
+      <button data-page="customers"><span>👥</span> Customers</button>
+      <button data-page="agents"><span>🤝</span> Agents</button>
+      <button data-page="premium"><span>🧮</span> Premium Calculator</button>
+      <button data-page="renewals"><span>🔔</span> Renewals</button>
+      <button data-page="reports"><span>📈</span> Reports</button>
+    </nav>
+  </aside>
+  <div id="overlay" class="overlay"></div>
+
+  <div class="main">
+    <header class="topbar">
+      <button id="menuBtn" class="icon-btn menu-btn" aria-label="Open menu">☰</button>
+      <h1 id="pageTitle">Dashboard</h1>
+      <div class="top-actions">
+        <button id="themeBtn" class="icon-btn" title="Toggle dark mode">🌙</button>
+        <div class="bell-wrap">
+          <button id="bellBtn" class="icon-btn" title="Notifications">🔔<span id="bellCount" class="count">0</span></button>
+          <div id="notePanel" class="note-panel hidden"></div>
+        </div>
+        <span id="userName" class="user"></span>
+        <button id="logoutBtn" class="btn small">Logout</button>
+      </div>
+    </header>
+
+    <main class="content">
+
+      <!-- Dashboard -->
+      <section id="page-dashboard" class="page">
+        <div id="stats" class="stats"></div>
+        <div class="grid-2">
+          <div class="card"><h3>Policies by type</h3><div id="chartType"></div></div>
+          <div class="card"><h3>Claims status</h3><div id="chartClaims"></div></div>
+        </div>
+        <div class="grid-2">
+          <div class="card"><h3>Revenue by policy type</h3><div id="chartRevenue"></div></div>
+          <div class="card"><h3>Recent claims</h3><div id="recentClaims" class="table-wrap"></div></div>
+        </div>
+      </section>
+
+      <!-- Policies -->
+      <section id="page-policies" class="page hidden">
+        <div class="toolbar">
+          <input type="search" id="search-policies" placeholder="Search policies…">
+          <select id="filter-policies"></select>
+          <button class="btn primary" data-add="policies">+ New policy</button>
+        </div>
+        <div class="card table-wrap"><table id="tbl-policies"></table></div>
+      </section>
+
+      <!-- Claims -->
+      <section id="page-claims" class="page hidden">
+        <div class="toolbar">
+          <input type="search" id="search-claims" placeholder="Search claims…">
+          <select id="filter-claims"></select>
+          <button class="btn primary" data-add="claims">+ File claim</button>
+        </div>
+        <div class="card table-wrap"><table id="tbl-claims"></table></div>
+      </section>
+
+      <!-- Customers -->
+      <section id="page-customers" class="page hidden">
+        <div class="toolbar">
+          <input type="search" id="search-customers" placeholder="Search customers…">
+          <button class="btn primary" data-add="customers">+ Add customer</button>
+        </div>
+        <div class="card table-wrap"><table id="tbl-customers"></table></div>
+      </section>
+
+      <!-- Agents -->
+      <section id="page-agents" class="page hidden">
+        <div class="toolbar">
+          <input type="search" id="search-agents" placeholder="Search agents…">
+          <button class="btn primary" data-add="agents">+ Add agent</button>
+        </div>
+        <div class="card table-wrap"><table id="tbl-agents"></table></div>
+      </section>
+
+      <!-- Premium calculator -->
+      <section id="page-premium" class="page hidden">
+        <div class="grid-2">
+          <form id="calcForm" class="card form">
+            <h3>Calculate premium</h3>
+            <label>Policy type <select name="type" id="calcType"></select></label>
+            <label>Coverage amount (₹) <input type="number" name="coverage" min="10000" value="500000" required></label>
+            <label>Customer age <input type="number" name="age" min="18" max="90" value="30" required></label>
+            <label>Risk level
+              <select name="risk">
+                <option value="low">Low</option>
+                <option value="medium" selected>Medium</option>
+                <option value="high">High</option>
+              </select>
+            </label>
+            <label>Term (years) <input type="number" name="term" min="1" max="30" value="1" required></label>
+            <button class="btn primary" type="submit">Calculate</button>
+          </form>
+          <div class="card"><h3>Estimated premium</h3><div id="calcResult" class="calc-result">Enter details and press Calculate.</div></div>
+        </div>
+      </section>
+
+      <!-- Renewals -->
+      <section id="page-renewals" class="page hidden">
+        <p class="muted">Policies expiring within 60 days, and policies that have already expired.</p>
+        <div class="card table-wrap"><table id="tbl-renewals"></table></div>
+      </section>
+
+      <!-- Reports -->
+      <section id="page-reports" class="page hidden">
+        <div class="toolbar">
+          <select id="reportType">
+            <option value="policies">Policy report</option>
+            <option value="claims">Claims report</option>
+            <option value="revenue">Revenue report</option>
+          </select>
+          <button id="csvBtn" class="btn">Export CSV</button>
+          <button id="pdfBtn" class="btn">Print / Save as PDF</button>
+        </div>
+        <div class="card table-wrap"><table id="tbl-report"></table></div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- Add / edit modal -->
+<dialog id="modal" class="modal">
+  <form id="modalForm" class="form" method="dialog">
+    <h3 id="modalTitle"></h3>
+    <div id="modalFields"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn" id="modalCancel">Cancel</button>
+      <button type="submit" class="btn primary">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" class="toast"></div>
+<script src="script.js"></script>
+</body>
+</html>
